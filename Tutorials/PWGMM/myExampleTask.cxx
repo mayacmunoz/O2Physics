@@ -30,7 +30,7 @@ using namespace o2::framework::expressions;
 using muonTracks = soa::Join<aod::FwdTracks, aod::FwdTracksDCA, aod::McFwdTrackLabels >;
 
 // output textfile for muon tracks
-std::ofstream muonTracksOut("muontracks.txt");
+std::ofstream muonTracksOut("muontracks_10AO2Ds.txt");
 
 struct myExampleTask {
     // Histogram registry: an object to hold your histograms
@@ -60,7 +60,7 @@ struct myExampleTask {
   //void processReco(aod::Collision const& collision, muonTracks const& tracks, aod::McParticles const&)
     void process(muonTracks const& tracks, aod::McParticles const&)
     {
-        std::cout <<"-----process started-------" << std::endl;
+        //std::cout <<"-----process started-------" << std::endl;
       selectedTracksID.clear();
       histos.fill(HIST("eventCounterReco"), 0.5);
       for (auto& track : tracks) {
@@ -107,7 +107,7 @@ struct myExampleTask {
             auto prevMcPart(muMother);
             auto mcPartPDG = abs(mcPart.pdgCode());
             int isPrompt = 1;
-            std::cout << "==== Forward muon decay chain: mu";
+            //std::cout << "==== Forward muon decay chain: mu";
             while (mcPart.has_mothers() && (abs(mcPart.getGenStatusCode()) > 80 || mcPart.getGenStatusCode() == 0)) { // print out mother chain
               std::cout << " <- " << mcPartPDG;
               prevMcPart = *(mcPart);
@@ -116,7 +116,7 @@ struct myExampleTask {
             }
             if (div(abs(prevMcPart.pdgCode()), 100).quot != div(muMotherPDG, 100).quot)
               isPrompt = 0;
-            std::cout << "; isPrompt = " << isPrompt << std::endl;
+            //std::cout << "; isPrompt = " << isPrompt << std::endl;
 
             muonTracksOut << muID << "," << muRecoEta << "," << muRecoPt << "," << muRecoP << "," << muRecoPhi << "," << muMotherPDG << "," << std::to_string(muCluster) << "," << std::to_string(track.trackType()) << "," << muabsEnd <<"," << musignPt <<","  << muDCA << ","  << muChi2 << "," << muChi2MCHMID << "," << muChi2MCHMFT << "," << muTrackTime << "," <<  muTimeRes << "," << isPrompt << "," << muDCAx << "," << muDCAy << std::endl;
             selectedTracksID.emplace(selectedTracksID.end(), muID);
